@@ -19,7 +19,7 @@ export function HeroSection(props) {
             OpenWeather intelligence
           </div>
           <h1 className="max-w-4xl text-balance text-3xl font-black leading-[1.02] text-slate-950 dark:text-white sm:text-4xl lg:text-5xl">
-            Premium weather dashboard
+            Weather App
           </h1>
           <p className="mt-3 max-w-2xl text-base font-medium leading-7 text-slate-600 dark:text-slate-300">
             Real-time conditions, forecasts, air quality, and atmosphere-aware visuals in one clean command center.

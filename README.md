@@ -1,4 +1,4 @@
-# Responsive Weather App
+# Weather App
 
 A React weather app that uses Axios to fetch current weather from the OpenWeather API.
 
