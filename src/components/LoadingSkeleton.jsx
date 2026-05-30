@@ -1,9 +1,9 @@
 export function LoadingSkeleton({ slowNetwork = false }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-12" role="status" aria-live="polite">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-12" role="status" aria-live="polite">
       <span className="sr-only">Loading weather dashboard</span>
       <div className="h-[420px] rounded-[2rem] bg-white/45 shadow-xl backdrop-blur-2xl skeleton-pulse dark:bg-white/10 lg:col-span-5" />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:col-span-7">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:col-span-7">
         {Array.from({ length: 9 }).map((_, index) => (
           <div key={index} className="h-36 rounded-[1.75rem] bg-white/45 shadow-xl backdrop-blur-2xl skeleton-pulse dark:bg-white/10" />
         ))}

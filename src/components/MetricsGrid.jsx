@@ -6,6 +6,7 @@ export function MetricsGrid({ weather, airQuality, oneCall }) {
   const aqiValue = airQuality?.list?.[0]?.main?.aqi;
   const [aqiLabel, aqiClass] = getAqiLabel(aqiValue);
   const uvIndex = oneCall?.current?.uvi;
+  const hasUvIndex = Number.isFinite(uvIndex);
 
   const metrics = [
     {
@@ -19,7 +20,7 @@ export function MetricsGrid({ weather, airQuality, oneCall }) {
       icon: Wind,
       label: 'Wind speed',
       value: `${Math.round(weather.wind.speed)} m/s`,
-      helper: weather.wind.deg ? `${weather.wind.deg}${String.fromCharCode(176)} direction` : 'Current flow',
+      helper: Number.isFinite(weather.wind.deg) ? `${weather.wind.deg}${String.fromCharCode(176)} direction` : 'Current flow',
       accent: 'text-teal-500',
     },
     {
@@ -38,10 +39,13 @@ export function MetricsGrid({ weather, airQuality, oneCall }) {
     },
     {
       icon: Zap,
-      label: 'UV Index',
-      value: uvIndex ?? 'N/A',
-      helper: uvIndex === undefined ? 'Requires One Call access' : 'Solar intensity',
+      label: hasUvIndex ? 'UV Index' : 'UV Data Not Available',
+      value: hasUvIndex ? uvIndex.toFixed(uvIndex >= 10 ? 0 : 1) : null,
+      helper: hasUvIndex ? 'Solar intensity' : 'Current API plan does not provide UV information.',
       accent: 'text-amber-500',
+      statusTone: hasUvIndex
+        ? 'bg-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.8)]'
+        : 'bg-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.65)]',
     },
     {
       icon: Activity,
@@ -74,7 +78,7 @@ export function MetricsGrid({ weather, airQuality, oneCall }) {
   ];
 
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:col-span-7">
+    <section className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:col-span-7">
       {metrics.map((metric) => (
         <MetricCard key={metric.label} {...metric} />
       ))}

@@ -14,14 +14,18 @@ export function WeatherDashboardSection({
   return (
     <motion.div
       key={`${weather.id}-${weather.dt}`}
-      className="grid gap-5"
+      className="grid min-w-0 gap-5"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      <section className="grid gap-4 lg:grid-cols-12" aria-label="Current weather and metrics">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-12" aria-label="Current weather and metrics">
         <CurrentWeatherCard weather={weather} />
-        <MetricsGrid weather={weather} airQuality={airQuality} oneCall={oneCall} />
+        <MetricsGrid
+          weather={weather}
+          airQuality={airQuality}
+          oneCall={oneCall}
+        />
       </section>
       <HourlyForecast items={hourlyForecast} timezone={weather.timezone} />
       <DailyForecast items={dailyForecast} timezone={weather.timezone} />

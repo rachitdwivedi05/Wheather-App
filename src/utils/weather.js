@@ -43,15 +43,22 @@ export function getWeatherIcon(icon) {
 
 export function getConditionKey(weather) {
   const icon = weather?.weather?.[0]?.icon;
-  if (icon?.endsWith('n')) return 'night';
+  const weatherId = weather?.weather?.[0]?.id;
 
-  const condition = weather?.weather?.[0]?.main?.toLowerCase() ?? 'clear';
+  if (weatherId >= 200 && weatherId < 300) return 'thunderstorm';
+  if (weatherId >= 300 && weatherId < 600) return 'rain';
+  if (weatherId >= 600 && weatherId < 700) return 'snow';
+  if (weatherId >= 700 && weatherId < 800) return 'mist';
+  if (weatherId === 800) return icon?.endsWith('n') ? 'night' : 'clear';
+  if (weatherId > 800 && weatherId < 900) return 'clouds';
+
+  const condition = weather?.weather?.[0]?.main?.toLowerCase() ?? '';
 
   if (condition.includes('thunder')) return 'thunderstorm';
   if (condition.includes('rain') || condition.includes('drizzle')) return 'rain';
   if (condition.includes('snow')) return 'snow';
   if (condition.includes('cloud')) return 'clouds';
-  if (condition.includes('mist') || condition.includes('fog') || condition.includes('haze')) return 'mist';
+  if (condition.includes('mist') || condition.includes('fog') || condition.includes('haze') || condition.includes('smoke') || condition.includes('dust') || condition.includes('sand') || condition.includes('ash') || condition.includes('squall') || condition.includes('tornado')) return 'mist';
   return 'clear';
 }
 
@@ -111,7 +118,8 @@ export function summarizeDailyForecast(forecast, timezoneOffset = 0) {
     const localHour = localDate.getUTCHours();
     const entry = byDate.get(dateKey) ?? {
       dt: item.dt,
-      temps: [],
+      lows: [],
+      highs: [],
       humidity: [],
       icons: [],
       descriptions: [],
@@ -120,7 +128,8 @@ export function summarizeDailyForecast(forecast, timezoneOffset = 0) {
       closestToNoon: 24,
     };
 
-    entry.temps.push(item.main.temp);
+    entry.lows.push(item.main.temp_min ?? item.main.temp);
+    entry.highs.push(item.main.temp_max ?? item.main.temp);
     entry.humidity.push(item.main.humidity);
     entry.icons.push(item.weather?.[0]?.icon);
     entry.descriptions.push(item.weather?.[0]?.description);
@@ -138,8 +147,8 @@ export function summarizeDailyForecast(forecast, timezoneOffset = 0) {
 
   return Array.from(byDate.values()).slice(0, 7).map((day) => ({
     dt: day.dt,
-    min: Math.min(...day.temps),
-    max: Math.max(...day.temps),
+    min: Math.min(...day.lows),
+    max: Math.max(...day.highs),
     humidity: Math.round(day.humidity.reduce((sum, value) => sum + value, 0) / day.humidity.length),
     icon: day.bestIcon,
     description: day.bestDescription,

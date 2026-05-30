@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   getAirQuality,
   getCurrentWeather,
@@ -43,7 +43,7 @@ function getFriendlyError(error, city) {
 }
 
 export function useWeatherDashboard() {
-  const [city, setCity] = useState('London');
+  const [city, setCity] = useState('Roorkee');
   const [weather, setWeather] = useState(null);
   const [forecast, setForecast] = useState(null);
   const [airQuality, setAirQuality] = useState(null);
@@ -52,9 +52,17 @@ export function useWeatherDashboard() {
   const [geoLoading, setGeoLoading] = useState(false);
   const [slowNetwork, setSlowNetwork] = useState(false);
   const [error, setError] = useState(null);
-  const [lastRequest, setLastRequest] = useState({ type: 'city', value: 'London' });
+  const [lastRequest, setLastRequest] = useState({ type: 'city', value: 'Roorkee' });
+  const requestIdRef = useRef(0);
 
-  const hydrateWeather = useCallback(async (currentWeather) => {
+  const clearWeather = useCallback(() => {
+    setWeather(null);
+    setForecast(null);
+    setAirQuality(null);
+    setOneCall(null);
+  }, []);
+
+  const hydrateWeather = useCallback(async (currentWeather, requestId) => {
     const coords = currentWeather.coord;
 
     const [forecastResult, airResult, oneCallResult] = await Promise.allSettled([
@@ -62,6 +70,8 @@ export function useWeatherDashboard() {
       getAirQuality(coords),
       getOneCall(coords),
     ]);
+
+    if (requestId !== requestIdRef.current) return null;
 
     setWeather(currentWeather);
     setForecast(forecastResult.status === 'fulfilled' ? forecastResult.value : null);
@@ -87,25 +97,28 @@ export function useWeatherDashboard() {
     setLoading(true);
     setSlowNetwork(false);
     setError(null);
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
     const slowTimer = window.setTimeout(() => setSlowNetwork(true), 2800);
 
     try {
       const currentWeather = await getCurrentWeather(query);
+      if (requestId !== requestIdRef.current) return null;
       setLastRequest({ type: 'city', value: query });
-      return await hydrateWeather(currentWeather);
+      return await hydrateWeather(currentWeather, requestId);
     } catch (err) {
-      setWeather(null);
-      setForecast(null);
-      setAirQuality(null);
-      setOneCall(null);
+      if (requestId !== requestIdRef.current) return null;
+      clearWeather();
       setError(getFriendlyError(err, query));
       return null;
     } finally {
       window.clearTimeout(slowTimer);
-      setLoading(false);
-      setSlowNetwork(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+        setSlowNetwork(false);
+      }
     }
-  }, [city, hydrateWeather]);
+  }, [city, clearWeather, hydrateWeather]);
 
   const searchByLocation = useCallback(async () => {
     if (!navigator.geolocation) {
@@ -121,6 +134,8 @@ export function useWeatherDashboard() {
     setLoading(true);
     setSlowNetwork(false);
     setError(null);
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
     const slowTimer = window.setTimeout(() => setSlowNetwork(true), 2800);
 
     try {
@@ -138,28 +153,31 @@ export function useWeatherDashboard() {
       };
 
       const currentWeather = await getCurrentWeatherByCoords(coords);
+      if (requestId !== requestIdRef.current) return null;
       setLastRequest({ type: 'coords', value: coords });
-      return await hydrateWeather(currentWeather);
+      return await hydrateWeather(currentWeather, requestId);
     } catch (err) {
-      setWeather(null);
-      setForecast(null);
-      setAirQuality(null);
-      setOneCall(null);
-      setError({
-        title: err.code === 1 ? 'Location permission denied' : 'Location failed',
-        message: err.code === 1
-          ? 'Allow location access or search for a city manually.'
-          : 'We could not detect your position. Search by city or try again.',
-        type: 'location',
-      });
+      if (requestId !== requestIdRef.current) return null;
+      clearWeather();
+      setError(err.response
+        ? getFriendlyError(err, 'your location')
+        : {
+            title: err.code === 1 ? 'Location permission denied' : 'Location failed',
+            message: err.code === 1
+              ? 'Allow location access or search for a city manually.'
+              : 'We could not detect your position. Search by city or try again.',
+            type: 'location',
+          });
       return null;
     } finally {
       window.clearTimeout(slowTimer);
-      setGeoLoading(false);
-      setLoading(false);
-      setSlowNetwork(false);
+      if (requestId === requestIdRef.current) {
+        setGeoLoading(false);
+        setLoading(false);
+        setSlowNetwork(false);
+      }
     }
-  }, [hydrateWeather]);
+  }, [clearWeather, hydrateWeather]);
 
   const retryLastSearch = useCallback(() => {
     if (lastRequest.type === 'coords') return searchByLocation();
@@ -167,39 +185,17 @@ export function useWeatherDashboard() {
   }, [lastRequest, searchByLocation, searchWeather]);
 
   const hourlyForecast = useMemo(() => {
-    if (oneCall?.hourly?.length) {
-      return oneCall.hourly.slice(0, 12).map((item) => ({
-        dt: item.dt,
-        temp: item.temp,
-        icon: item.weather?.[0]?.icon,
-        description: item.weather?.[0]?.description,
-        pop: item.pop,
-      }));
-    }
-
     return forecast?.list?.slice(0, 12).map((item) => ({
       dt: item.dt,
       temp: item.main.temp,
       icon: item.weather?.[0]?.icon,
       description: item.weather?.[0]?.description,
-      pop: item.pop,
     })) ?? [];
-  }, [forecast, oneCall]);
+  }, [forecast]);
 
   const dailyForecast = useMemo(() => {
-    if (oneCall?.daily?.length) {
-      return oneCall.daily.slice(0, 7).map((item) => ({
-        dt: item.dt,
-        min: item.temp.min,
-        max: item.temp.max,
-        humidity: item.humidity,
-        icon: item.weather?.[0]?.icon,
-        description: item.weather?.[0]?.description,
-      }));
-    }
-
     return summarizeDailyForecast(forecast, weather?.timezone ?? 0);
-  }, [forecast, oneCall, weather?.timezone]);
+  }, [forecast, weather?.timezone]);
 
   return {
     airQuality,

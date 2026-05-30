@@ -33,7 +33,7 @@ export function Dashboard() {
   useEffect(() => {
     if (hasLoadedDefault.current) return;
     hasLoadedDefault.current = true;
-    searchWeather('London');
+    searchWeather('Roorkee');
   }, [searchWeather]);
 
   async function handleSubmit(event) {
@@ -54,9 +54,9 @@ export function Dashboard() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden px-3 py-4 text-slate-950 transition-colors duration-500 dark:text-white sm:px-6 lg:px-8">
+    <main className="relative min-h-screen overflow-x-hidden px-3 py-4 text-slate-950 transition-colors duration-500 dark:text-white sm:px-6 lg:px-8">
       <AnimatedWeatherBackground condition={condition} />
-      <div className="mx-auto grid w-full max-w-[1500px] gap-5">
+      <div className="mx-auto grid w-full max-w-[1500px] min-w-0 gap-5">
         <HeroSection
           city={city}
           geoLoading={geoLoading}

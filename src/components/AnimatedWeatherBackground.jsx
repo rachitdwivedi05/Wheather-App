@@ -9,13 +9,13 @@ export function AnimatedWeatherBackground({ condition }) {
       <div className={`absolute inset-0 bg-gradient-to-br ${getConditionGradient(condition)} transition-colors duration-700`} />
       <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.18),transparent_34%,rgba(14,165,233,0.12)_62%,transparent),linear-gradient(35deg,transparent,rgba(99,102,241,0.16)_48%,transparent)] dark:bg-[linear-gradient(115deg,rgba(20,184,166,0.12),transparent_34%,rgba(59,130,246,0.12)_62%,transparent),linear-gradient(35deg,transparent,rgba(168,85,247,0.13)_48%,transparent)]" />
       <motion.div
-        className="absolute inset-x-[-10%] top-[-12%] h-64 bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent blur-3xl dark:via-cyan-400/10"
-        animate={{ x: ['-4%', '4%', '-4%'], opacity: [0.75, 1, 0.75] }}
+        className="absolute inset-x-0 top-0 h-64 bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent blur-3xl dark:via-cyan-400/10"
+        animate={{ opacity: [0.65, 0.95, 0.65] }}
         transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className="absolute inset-x-[-10%] bottom-[-14%] h-72 bg-gradient-to-r from-transparent via-violet-400/16 to-transparent blur-3xl dark:via-violet-500/10"
-        animate={{ x: ['4%', '-4%', '4%'], opacity: [0.7, 0.95, 0.7] }}
+        className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-r from-transparent via-violet-400/16 to-transparent blur-3xl dark:via-violet-500/10"
+        animate={{ opacity: [0.6, 0.9, 0.6] }}
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
 
